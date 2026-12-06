@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DividendLens AI — dividend research with Grok</title>
+<meta name="description" content="Screen dividend stocks and ETFs, simulate monthly income and DRIP compounding, and stream a Grok-powered dividend safety review. A static demo built for Grok for Builders.">
+<meta name="theme-color" content="#080d12">
+<meta property="og:title" content="DividendLens AI — dividend research with Grok">
+<meta property="og:description" content="Screen quality dividend payers, model monthly income and DRIP, then let Grok stress-test the payout.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/screenshot-dashboard.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8L12 3.6z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h8M17 12v3M20 12v2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.1"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" data-go="overview" aria-label="DividendLens AI">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5"/><path d="M9.5 21.5v-5M14 21.5v-9M18.5 21.5v-6.5M23 21.5v-11"/></svg>
+      </span>
+      <span class="brand-text">DividendLens<span>AI</span></span>
+      <span class="brand-tag" data-i18n="brand.tag">Grok for Builders</span>
+    </a>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" role="tab" aria-selected="true" data-view="overview" data-i18n="nav.overview">Overview</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="screener" data-i18n="nav.screener">Screener</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="simulator" data-i18n="nav.simulator">Income simulator</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="analyst"><span class="tab-spark"><svg class="icon"><use href="#i-spark"/></svg></span><span data-i18n="nav.analyst">Grok analyst</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="key-pill" id="keyBtn" type="button" aria-haspopup="dialog">
+        <svg class="icon"><use href="#i-key"/></svg>
+        <span class="key-pill-text" data-i18n="top.key">API key</span>
+        <span class="key-dot" id="keyDot" aria-hidden="true"></span>
+      </button>
+      <button class="lang-btn" id="langBtn" type="button" title="한국어" aria-label="Switch language">
+        <span id="langLabel">한국어</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme" data-i18n-aria="top.theme">
+        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- ============================================================ OVERVIEW -->
+  <section class="view is-active" id="view-overview" data-view="overview" role="tabpanel">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span><span data-i18n="overview.eyebrow">Dividend research, without the spreadsheet</span></p>
+        <h1 data-i18n-html="overview.title">Know what your dividends <em>actually</em> pay.</h1>
+        <p class="lede" data-i18n="overview.sub">Screen quality income, model the monthly cash flow, then let Grok stress-test the payout. Everything runs in your browser — no account, no server.</p>
+        <div class="hero-actions">
+          <button class="btn primary" type="button" data-go="screener"><span data-i18n="overview.ctaPrimary">Open the screener</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+          <button class="btn ghost" type="button" data-go="simulator" data-i18n="overview.ctaSecondary">Run the simulator</button>
+        </div>
+        <p class="data-note" id="dataNote"></p>
+      </div>
+      <div class="hero-card" id="heroCard" aria-label="Income snapshot"></div>
+    </div>
+
+    <div class="stat-row" id="statRow"></div>
+
+    <div class="overview-grid">
+      <section class="panel watch-panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="overview.watchlist">Your watchlist</h2>
+            <p data-i18n="overview.watchlistSub">Star any ticker in the screener to keep it here.</p>
+          </div>
+          <button class="link-btn" type="button" data-go="screener"><span data-i18n="overview.viewAll">View all</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="watch-list" id="watchList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="overview.upcoming">Next ex-dividend dates</h2>
+            <p data-i18n="overview.upcomingSub">Sample schedule from the dataset — confirm with your broker.</p>
+          </div>
+        </div>
+        <div class="upcoming" id="upcomingList"></div>
+      </section>
+    </div>
+
+    <section class="panel engine-panel">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="overview.engine">Monthly income engine</h2>
+          <p data-i18n="overview.engineSub">What the current portfolio pays, month by month.</p>
+        </div>
+        <button class="link-btn" type="button" data-go="simulator"><span data-i18n="overview.viewAll">View all</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div id="overviewChart" class="chart-wrap"></div>
+    </section>
+
+    <section class="how">
+      <h2 data-i18n="overview.how">Three steps to an income plan</h2>
+      <div class="how-grid">
+        <article><span class="how-num">01</span><h3 data-i18n="overview.how1">Screen</h3><p data-i18n="overview.how1d">Sort by yield, five-year dividend growth, payout ratio or the safety model.</p></article>
+        <article><span class="how-num">02</span><h3 data-i18n="overview.how2">Simulate</h3><p data-i18n="overview.how2d">Turn holdings into a month-by-month cash-flow chart, with tax and DRIP.</p></article>
+        <article><span class="how-num">03</span><h3 data-i18n="overview.how3">Stress-test</h3><p data-i18n="overview.how3d">Ask Grok to challenge the payout, the balance sheet and the concentration.</p></article>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================ SCREENER -->
+  <section class="view" id="view-screener" data-view="screener" role="tabpanel" hidden>
+    <div class="page-head">
+      <div>
+        <h1 data-i18n="screener.title">Dividend screener</h1>
+        <p data-i18n="screener.sub">Fourteen reference names across ETFs, REITs, staples and tech. Sort, filter, star, compare.</p>
+      </div>
+      <button class="btn primary small" type="button" id="addTickerBtn"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="screener.addTicker">Add ticker</span></button>
+    </div>
+
+    <div class="toolbar">
+      <label class="search-field">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="searchInput" autocomplete="off" data-i18n-placeholder="screener.search" placeholder="Search ticker or name">
+      </label>
+      <label class="select-field">
+        <select id="sectorFilter"></select>
+        <svg class="icon chev"><use href="#i-chevron"/></svg>
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="watchOnly">
+        <span data-i18n="screener.watchOnly">Watchlist only</span>
+      </label>
+      <span class="toolbar-count" id="screenerCount"></span>
+    </div>
+
+    <div class="table-shell panel">
+      <table class="screener-table" id="screenerTable">
+        <thead>
+          <tr>
+            <th class="col-check"><span class="sr-only">Compare</span></th>
+            <th class="col-star"><span class="sr-only" data-i18n="screener.col.watch">Watch</span></th>
+            <th class="sortable" data-sort="ticker"><span data-i18n="screener.col.ticker">Ticker</span><span class="sort-arrow"></span></th>
+            <th class="sortable num" data-sort="price"><span data-i18n="screener.col.price">Price</span><span class="sort-arrow"></span></th>
+            <th class="sortable num" data-sort="yield"><span data-i18n="screener.col.yield">Yield</span><span class="sort-arrow"></span></th>
+            <th class="sortable num" data-sort="dgr5"><span data-i18n="screener.col.dgr">5Y DGR</span><span class="sort-arrow"></span></th>
+            <th class="sortable num" data-sort="payout"><span data-i18n="screener.col.payout">Payout</span><span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="freq"><span data-i18n="screener.col.freq">Frequency</span><span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="exDate"><span data-i18n="screener.col.ex">Next ex-date</span><span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="sector"><span data-i18n="screener.col.sector">Sector</span><span class="sort-arrow"></span></th>
+            <th class="sortable num" data-sort="safety"><span data-i18n="screener.col.safety">Safety</span><span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="screenerBody"></tbody>
+      </table>
+      <p class="table-empty" id="screenerEmpty" hidden data-i18n="screener.empty">No names match that search.</p>
+      <p class="table-note" id="screenerNote"></p>
+    </div>
+
+    <div class="compare-bar" id="compareBar" hidden>
+      <div class="compare-chips" id="compareChips"></div>
+      <button class="btn primary small" type="button" id="compareBtn"><span data-i18n="screener.compareGo">Compare selected</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ============================================================ SIMULATOR -->
+  <section class="view" id="view-simulator" data-view="simulator" role="tabpanel" hidden>
+    <div class="page-head">
+      <div>
+        <h1 data-i18n="sim.title">Monthly income &amp; DRIP simulator</h1>
+        <p data-i18n="sim.sub">Edit holdings, pick a tax rate, and watch the year fill in. Every number recalculates as you type.</p>
+      </div>
+      <button class="btn ghost small" type="button" id="resetBtn"><span data-i18n="sim.reset">Reset to demo portfolio</span></button>
+    </div>
+
+    <div class="sim-grid">
+      <section class="panel holdings-panel">
+        <div class="panel-head">
+          <div><h2 data-i18n="sim.holdings">Holdings</h2></div>
+          <div class="seg mini" id="inputModeSeg" role="group">
+            <button type="button" data-mode="shares" class="is-active" data-i18n="sim.inputShares">By shares</button>
+            <button type="button" data-mode="amount" data-i18n="sim.inputAmount">By amount</button>
+          </div>
+        </div>
+        <div class="holdings-table" id="holdingsTable"></div>
+        <div class="holdings-foot">
+          <select id="addHoldingSelect" aria-label="Add holding"></select>
+          <button class="btn primary small" type="button" id="addHoldingBtn"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="sim.addHolding">Add holding</span></button>
+        </div>
+      </section>
+
+      <aside class="panel controls-panel">
+        <h2 data-i18n="sim.setup">Assumptions</h2>
+        <div class="control">
+          <label for="taxSelect" data-i18n="sim.tax">Dividend tax</label>
+          <select id="taxSelect"></select>
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="priceGrowth" data-i18n="sim.priceGrowth">Price growth / yr</label><output id="priceGrowthOut">5%</output></div>
+          <input type="range" id="priceGrowth" min="0" max="12" step="0.5" value="5">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="divGrowth" data-i18n="sim.divGrowth">Dividend growth / yr</label><output id="divGrowthOut">7%</output></div>
+          <input type="range" id="divGrowth" min="-2" max="15" step="0.5" value="7">
+        </div>
+        <div class="control drip-control">
+          <div>
+            <label data-i18n="sim.drip">Reinvest dividends (DRIP)</label>
+            <p class="hint" id="dripHint"></p>
+          </div>
+          <button type="button" class="switch is-on" id="dripSwitch" role="switch" aria-checked="true"><span class="knob"></span></button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="stat-row" id="simStats"></div>
+
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="sim.chartTitle">Cash flow by month</h2>
+          <p data-i18n="sim.chartSub">Year 1, after tax. Hover a bar for the exact amount.</p>
+        </div>
+        <div class="legend" id="monthLegend"></div>
+      </div>
+      <div class="chart-wrap" id="monthlyChart"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="sim.projTitle">Ten-year projection</h2>
+          <p id="projSub"></p>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="sw sw-income"></i><span data-i18n="sim.projNet">Net dividends</span></span>
+          <span class="legend-item"><i class="sw sw-value"></i><span data-i18n="sim.projValue">Portfolio value</span></span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="dripChart"></div>
+      <div class="proj-table-wrap" id="projTable"></div>
+    </section>
+  </section>
+
+  <!-- ============================================================ ANALYST -->
+  <section class="view" id="view-analyst" data-view="analyst" role="tabpanel" hidden>
+    <div class="page-head">
+      <div>
+        <h1><span class="grok-glow"><svg class="icon"><use href="#i-spark"/></svg></span><span data-i18n="analyst.title">Grok dividend analyst</span></h1>
+        <p data-i18n="analyst.sub">Stream a second opinion grounded in the numbers on this page. Your key stays in this browser.</p>
+      </div>
+    </div>
+
+    <div class="analyst-grid">
+      <aside class="panel setup-panel">
+        <h2 data-i18n="analyst.setup">Analysis setup</h2>
+
+        <div class="seg full" id="scopeSeg" role="group">
+          <button type="button" data-scope="single" class="is-active" data-i18n="analyst.scopeSingle">One ticker</button>
+          <button type="button" data-scope="portfolio" data-i18n="analyst.scopePortfolio">Whole portfolio</button>
+        </div>
+
+        <div class="control" id="tickerControl">
+          <label for="analystTicker" data-i18n="analyst.ticker">Ticker to review</label>
+          <select id="analystTicker"></select>
+        </div>
+
+        <div class="control">
+          <label for="modelSelect" data-i18n="analyst.model">Model</label>
+          <select id="modelSelect">
+            <option value="grok-3">grok-3</option>
+            <option value="grok-4">grok-4</option>
+            <option value="grok-4-fast">grok-4-fast</option>
+          </select>
+        </div>
+
+        <div class="key-card" id="keyCard">
+          <div class="key-card-head">
+            <span class="key-ic"><svg class="icon"><use href="#i-key"/></svg></span>
+            <div>
+              <strong data-i18n="analyst.keyTitle">xAI API key</strong>
+              <p id="keyStatus"></p>
+            </div>
+          </div>
+          <button class="btn ghost small full" type="button" id="keyManageBtn"><span data-i18n="analyst.manageKey">Manage key</span></button>
+        </div>
+
+        <button class="btn primary full run-btn" type="button" id="runBtn">
+          <svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="analyst.run">Run dividend analysis</span>
+        </button>
+        <button class="btn ghost full small" type="button" id="demoRunBtn" data-i18n="analyst.runDemo">Run a demo analysis</button>
+        <button class="btn ghost full" type="button" id="stopBtn" hidden><span data-i18n="analyst.stop">Stop</span></button>
+
+        <p class="setup-note"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="analyst.demoNote">Demo reports are generated locally from the sample dataset, so a reviewer can try the flow without a key.</span></p>
+      </aside>
+
+      <section class="panel report-panel" aria-live="polite">
+        <div class="report-head">
+          <div class="report-title">
+            <span class="report-orb"><svg class="icon"><use href="#i-spark"/></svg></span>
+            <div>
+              <strong id="reportTitle">Grok Dividend Analyst</strong>
+              <p id="reportSub"></p>
+            </div>
+          </div>
+          <div class="report-status">
+            <span class="badge demo" id="modeBadge"><span data-i18n="analyst.demoBadge">Demo mode</span></span>
+            <span class="stream-state" id="streamState"></span>
+          </div>
+        </div>
+
+        <div class="report-body" id="reportBody"></div>
+
+        <div class="error-card" id="errorCard" hidden>
+          <div class="error-head"><svg class="icon"><use href="#i-info"/></svg><strong data-i18n="analyst.errorTitle">Grok could not complete that</strong></div>
+          <p id="errorMsg"></p>
+          <div class="error-actions">
+            <button class="btn primary small" type="button" id="errorDemoBtn"><span data-i18n="analyst.errorDemo">Continue in demo mode</span></button>
+            <button class="btn ghost small" type="button" id="errorKeyBtn"><span data-i18n="analyst.errorSettings">Open key settings</span></button>
+          </div>
+        </div>
+
+        <div class="report-foot">
+          <p><svg class="icon"><use href="#i-info"/></svg><span data-i18n="analyst.footnote">Reports are analytical commentary on a sample dataset — not investment advice.</span></p>
+          <div class="report-tools">
+            <button class="icon-text" type="button" id="copyReportBtn" hidden><svg class="icon"><use href="#i-copy"/></svg><span data-i18n="analyst.copy">Copy</span></button>
+            <button class="icon-text" type="button" id="downloadReportBtn" hidden><svg class="icon"><use href="#i-download"/></svg><span data-i18n="analyst.download">Download .md</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">DividendLens AI <span>·</span> <span data-i18n="footer.built">Built with the xAI Grok API · static HTML, CSS and JavaScript · no build step</span></p>
+      <p class="footer-legal" data-i18n="footer.disclaimer">DividendLens AI is a demonstration project built for the Grok for Builders review.</p>
+    </div>
+    <p class="footer-date" id="footerDate"></p>
+  </div>
+</footer>
+
+<!-- ============================================================ DRAWER -->
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerTitle"></h2>
+    <button class="icon-btn" type="button" id="drawerClose" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- ============================================================ KEY MODAL -->
+<div class="modal" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-ic"><svg class="icon"><use href="#i-key"/></svg></div>
+      <div>
+        <h2 id="keyModalTitle" data-i18n="key.title">Connect Grok</h2>
+        <p data-i18n="key.sub">Paste an xAI API key to stream real Grok-3 analysis.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="keyModal" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="keyForm" class="modal-body" novalidate>
+      <label for="keyInput" data-i18n="key.label">xAI API key</label>
+      <div class="secret-field">
+        <input type="password" id="keyInput" autocomplete="off" spellcheck="false" data-i18n-placeholder="key.placeholder" placeholder="xai-…">
+        <button type="button" id="keyReveal" class="icon-text" data-i18n="key.show">Show</button>
+      </div>
+      <p class="field-error" id="keyError" hidden></p>
+      <p class="privacy"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="key.privacy">Nothing is uploaded. With no key, the app stays fully functional in demo mode.</span></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost small" id="keyClearBtn"><span data-i18n="key.clear">Remove key from this device</span></button>
+        <button type="submit" class="btn primary small"><span data-i18n="key.save">Save key</span></button>
+      </div>
+      <a class="console-link" href="https://console.x.ai" target="_blank" rel="noopener"><span data-i18n="key.console">Open console.x.ai</span><svg class="icon"><use href="#i-external"/></svg></a>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ TICKER MODAL -->
+<div class="modal" id="tickerModal" role="dialog" aria-modal="true" aria-labelledby="tickerModalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-ic"><svg class="icon"><use href="#i-plus"/></svg></div>
+      <div>
+        <h2 id="tickerModalTitle" data-i18n="ticker.title">Add a custom ticker</h2>
+        <p data-i18n="ticker.sub">Add any symbol to the screener and simulator.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="tickerModal" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="tickerForm" class="modal-body" novalidate>
+      <div class="field-grid">
+        <div class="field"><label for="tSymbol" data-i18n="ticker.symbol">Ticker symbol</label><input id="tSymbol" maxlength="12" required placeholder="e.g. PEP" data-i18n-placeholder="ticker.symbolPh"></div>
+        <div class="field"><label for="tName" data-i18n="ticker.name">Company name</label><input id="tName" maxlength="60" data-i18n-placeholder="common.optional" placeholder="optional"></div>
+        <div class="field"><label for="tPrice" data-i18n="ticker.price">Price (USD)</label><input id="tPrice" type="number" min="1" step="0.01" placeholder="—"></div>
+        <div class="field"><label for="tYield" data-i18n="ticker.yield">Dividend yield (%)</label><input id="tYield" type="number" min="0" max="30" step="0.01" placeholder="—"></div>
+        <div class="field"><label for="tDgr" data-i18n="ticker.dgr">5Y dividend growth (%)</label><input id="tDgr" type="number" min="-10" max="40" step="0.1" placeholder="—"></div>
+        <div class="field"><label for="tPayout" data-i18n="ticker.payout">Payout ratio (%)</label><input id="tPayout" type="number" min="0" max="150" step="1" placeholder="—"></div>
+        <div class="field"><label for="tFreq" data-i18n="ticker.freq">Payment frequency</label><select id="tFreq"></select></div>
+        <div class="field"><label for="tSector" data-i18n="ticker.sector">Sector</label><select id="tSector"></select></div>
+      </div>
+      <p class="field-error" id="tickerError" hidden></p>
+      <p class="privacy"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="ticker.estimateNote">Blank fields are estimated locally from the symbol and marked “est.”.</span></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost small" data-close-modal="tickerModal" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn primary small"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="common.add">Add</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="grok-client.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
