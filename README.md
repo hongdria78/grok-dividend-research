@@ -9,6 +9,8 @@ Screen quality dividend payers, turn holdings into a month-by-month cash-flow ch
 [![License: MIT](https://img.shields.io/badge/license-MIT-7fb6ff)](LICENSE)
 [![Bilingual](https://img.shields.io/badge/UI-English%20%2F%20%ED%95%9C%EA%B5%AD%EC%96%B4-c084fc)](#bilingual-by-design)
 
+**▶ Live demo: <https://hongdria78.github.io/grok-dividend-research/>**
+
 ![DividendLens AI dashboard](assets/screenshot-dashboard.png)
 
 ---
@@ -95,7 +97,7 @@ Open <http://localhost:8080>.
 1. Push this folder to a public GitHub repository (files at the repository root).
 2. **Settings → Pages → Build and deployment → Deploy from a branch**.
 3. Choose `main` and `/ (root)`, then save.
-4. The app is live at `https://<handle>.github.io/grok-dividend-research/`.
+4. The app is live at `https://hongdria78.github.io/grok-dividend-research/`.
 
 Because every path is relative, it also drops straight into Netlify, Cloudflare Pages or any static host.
 
